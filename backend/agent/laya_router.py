@@ -1,15 +1,11 @@
 import asyncio
-import time
-
 import laya
 
-from observability.logger import logger
-from observability.metrics import record_call
 
 agent_router=None
 
 AGENT_CRITERIA = {
-    "Filesystem": "find, search, read or manage files on the computer",
+    "Filesystem": "open apps on the Mac (camera, Safari, Notes) and find, search or read files",
     "Email": "read, search or send email",
     "Calendar": "check availability, list or create calendar events",
     "Weather": "weather forecast or current conditions",
