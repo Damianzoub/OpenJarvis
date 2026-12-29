@@ -1,7 +1,8 @@
 import json 
 import asyncio
 import redis 
-from datetime import datetime, timedelta,timezone
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from auth.google_auth import get_credentials
 from googleapiclient.discovery import build
 
@@ -12,14 +13,14 @@ def _service():
 
 async def sync_today_events():
     service = await asyncio.to_thread(_service)
-    now = datetime.now(timezone.utc)
+    now = datetime.now(ZoneInfo("Europe/Athens")).replace(microsecond=0)
     end_of_day = now.replace(hour=23, minute=59, second=59)
 
     events_result = await asyncio.to_thread(
         lambda: service.events().list(
             calendarId='primary',
-            timeMin=now.strftime('%Y-%m-%dT%H:%M:%SZ'),
-            timeMax=end_of_day.strftime('%Y-%m-%dT%H:%M:%SZ'),
+            timeMin=now.isoformat(),
+            timeMax=end_of_day.isoformat(),
             singleEvents=True,
             orderBy='startTime'
         ).execute()
