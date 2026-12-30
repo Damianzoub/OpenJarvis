@@ -27,14 +27,13 @@ share/python-wheels/
 .installed.cfg
 *.egg
 MANIFEST
-backend/prompts/
-
+secret.auto.tfvars
 # PyInstaller
 #   Usually these files are written by a python script from a template
 #   before PyInstaller builds the exe, so as to inject date/other infos into it.
 *.manifest
 *.spec
-backend/prompts/starting_prompt.py
+
 
 # Installer logs
 pip-log.txt
@@ -229,4 +228,5 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 backend/memory/store.json
+backend/prompts/starting_prompt.py
 .DS_Store
