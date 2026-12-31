@@ -4,7 +4,7 @@ reminder.md
 __pycache__/
 *.py[codz]
 *$py.class
-backend/observability/calls.json
+backend/observability/calls.jsonl
 # C extensions
 *.so
 .env.local

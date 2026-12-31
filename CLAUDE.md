@@ -63,7 +63,8 @@ WebRTC. `/chat` now has a session id (Redis). What is still missing:
 - `/system` — CPU + RAM via psutil
 - `/reminders/due` — pull-only reminder list
 - **11 agents** wired into a compiled `StateGraph`, routed by **Laya** (see `agent.md`)
-- Every agent switches model on `ENV`: Ollama by default, `gpt-6-luna` when `ENV=Prod`
+- Every text agent uses the model picked in the Rune HUD's Settings (Ollama or an API key, stored
+  in the Keychain); until one is picked, Ollama by default and `gpt-6-luna` when `ENV=Prod`
 - RAG over Qdrant: ingest, chunking, hybrid retrieval (dense + BM25), reranking
 - Long memory (Postgres): facts, expenses, goals, journal entries, reminders
 - Short memory (Redis): last 40 messages per session, expires after 1 h idle
@@ -179,8 +180,8 @@ Non-negotiable for every **text** agent in `backend/agent/`:
 
 - Tools → `@tool(description="...")` from `langchain.tools`, on `async` functions
 - Agents → `create_agent(llm, tools=[...], system_prompt=...)` from `langchain.agents`
-- Models → `ChatOllama` from `langchain_ollama`, or `ChatOpenAI(model="gpt-6-luna",
-  reasoning_effort="none")` when `ENV=Prod` — every agent file has the same `if` block
+- Models → `make_llm()` from `agent/llm_option.py`, never a provider class directly. It returns
+  the model picked in the HUD's Settings (`/settings/llm`), or the `ENV` default until one is picked
 - Graph → `StateGraph` in `graph/workflow_creation.py`, routed with `Command(goto=...)`
 
 **Never** write a raw `for` loop that calls the LLM directly inside an agent.

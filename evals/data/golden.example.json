@@ -1,0 +1,12 @@
+{
+  "_how_to_use": "Copy to golden.json (git-ignored) and replace these made-up entries with facts from your own documents in backend/rag/personal_info/. 'expected' is lowercase text that must appear in the top retrieved chunks (retrieval_gate.py). 'reference' is the correct answer, used by rag_evaluation.py; cases without it are skipped there. 'open_questions' are broad questions for personal_info_eval.py and embedding_dimension_eval.py.",
+  "cases": [
+    {"query": "Where does Alex work?", "expected": "northwind labs", "reference": "Alex works at Northwind Labs."},
+    {"query": "Which language is Alex learning?", "expected": "japanese", "reference": "Alex is learning Japanese."},
+    {"query": "What is Alex's side project?", "expected": "plant-watering", "reference": "A plant-watering robot."}
+  ],
+  "open_questions": [
+    "What is Alex currently focused on?",
+    "What projects has Alex built?"
+  ]
+}
