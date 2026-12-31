@@ -1,7 +1,7 @@
 .PHONY: frontend backend eval_gate run_evals qdrant index test fake_device agent_stop agent_start
 
 frontend:
-	cd frontend && npm run dev
+	cd frontend-rune && cargo run --release
 
 backend:
 	cd backend && uvicorn main:app --reload
