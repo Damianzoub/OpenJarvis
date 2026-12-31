@@ -16,11 +16,9 @@ from backend.rag.retriever import hybrid_retriever
 from backend.rag.reranker import rerank_cross_embed
 from backend.agent.knowledge_agent import make_knowledge_agent
 
-QUERIES = [
-    "What is Damianos currently focused on in his AI career transition?",
-    "What products or projects has Damianos built?",
-    "What AI/ML skills does Damianos have?",
-]
+from golden import load_golden
+
+QUERIES = load_golden()["open_questions"]
 
 
 def get_context(index, query: str) -> list[str]:

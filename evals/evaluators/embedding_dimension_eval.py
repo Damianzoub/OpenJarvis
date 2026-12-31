@@ -25,11 +25,9 @@ from rag.document_loader import path_exists
 from rag.chunking import chunk_document
 from vectorDB.vectorDB_init import start_db
 
-QUERIES = [
-    "What is Damianos currently focused on in his AI career transition?",
-    "What products or projects has Damianos built?",
-    "What AI/ML skills does Damianos have?",
-]
+from golden import load_golden
+
+QUERIES = load_golden()["open_questions"]
 
 CANDIDATE_DIMENSIONS = [512, 1536]
 
