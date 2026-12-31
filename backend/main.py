@@ -2,6 +2,7 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from routes.chat import router as chat_router
 from routes.system import system_router
+from routes.settings import settings_router
 from routes.reminders import reminders_router
 from routes.roadmap import roadmap_router
 from routes.voice_chat import router
@@ -48,6 +49,7 @@ def health():
 
 app.include_router(chat_router)
 app.include_router(system_router)
+app.include_router(settings_router)
 app.include_router(reminders_router)
 app.include_router(roadmap_router)
 app.include_router(router)

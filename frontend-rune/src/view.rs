@@ -12,6 +12,9 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     if s.confirm_close {
         return el().w_full().h_full().child(body).child(confirm_close());
     }
+    if s.settings.open {
+        return el().w_full().h_full().child(body).child(crate::settings_ui::dialog(s));
+    }
     if s.shortcuts_open {
         return el().w_full().h_full().child(body).child(crate::shortcuts_ui::editor(s));
     }
@@ -93,7 +96,7 @@ fn sidebar(s: &State) -> El {
 
     col().key("sidebar").w(190.0).h_full().fill(surface()).pt(20.0).px(14.0).pb(14.0)
         .border_sides([0.0, 1.0, 0.0, 0.0], border())
-        .child(brand).child(nav).child(el().h(12.0)).child(crate::shortcuts_ui::sidebar_section(s)).child(footer)
+        .child(brand).child(nav).child(el().h(12.0)).child(crate::settings_ui::sidebar_section(s)).child(crate::shortcuts_ui::sidebar_section(s)).child(footer)
         .child(corner(false).pin(Some(6.0), None, None, Some(6.0)))
 }
 
@@ -324,7 +327,7 @@ fn footer(s: &State) -> El {
     left = left.child(status);
     row().key("hud-footer").w_full().justify_between().center_y().pt(8.0)
         .child(left)
-        .child(item("footer-version", "V0.0.0".into()))
+        .child(item("footer-version", format!("V{}", env!("CARGO_PKG_VERSION"))))
 }
 
 fn confirm_close() -> El {

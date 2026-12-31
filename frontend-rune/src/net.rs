@@ -33,6 +33,10 @@ pub enum Event {
     Offline,
     /// Whether the voice bot's port answered at all (any HTTP status, not just 2xx).
     VoiceStatus(bool),
+    /// The language model settings, or None when the backend didn't answer.
+    LlmSettings(Option<LlmSettings>),
+    /// TEST & SAVE finished: done, or why not.
+    LlmSaved(Result<(), String>),
     /// A chat stream event, tagged with the request it belongs to (see `start_chat`).
     Chat(u64, ChatEvent),
 }
@@ -61,6 +65,19 @@ impl Inflight {
 fn agent() -> ureq::Agent {
     ureq::AgentBuilder::new().timeout_connect(Duration::from_secs(2)).build()
 }
+
+#[derive(Clone, Debug, Default, Deserialize)]
+pub struct LlmSettings {
+    pub provider: Option<String>,
+    pub model: Option<String>,
+    pub base_url: Option<String>,
+    pub ollama_running: bool,
+    pub local_models: Vec<LocalModel>,
+    pub saved_keys: Vec<String>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct LocalModel { pub name: String, pub tools: bool, pub online: bool }
 
 #[derive(Deserialize)]
 struct SystemDto { cpu: f32, ram: f32, ram_used_gb: f32, ram_total_gb: f32 }
@@ -115,6 +132,26 @@ pub fn fetch_due(tx: &Sender<Event>, wake: &rune::Waker, inflight: &Inflight) {
     inflight.start();
     let ev = get::<Vec<DueDto>>("/reminders/due").map(|v| Event::Due(v.into_iter().map(|d| d.text).collect()));
     finish(tx, wake, inflight, ev);
+}
+
+pub fn fetch_llm_settings(tx: &Sender<Event>, wake: &rune::Waker, inflight: &Inflight) {
+    inflight.start();
+    send(tx, wake, inflight, Event::LlmSettings(get("/settings/llm")));
+}
+
+/// The backend tries the model before saving; a local one may first load from disk, hence the wait.
+pub fn save_llm(body: serde_json::Value, tx: Sender<Event>, wake: rune::Waker, inflight: Inflight) {
+    inflight.start();
+    std::thread::spawn(move || {
+        let result = match agent().post(&format!("{}/settings/llm", backend())).timeout(Duration::from_secs(120)).send_json(body) {
+            Ok(_) => Ok(()),
+            Err(ureq::Error::Status(_, r)) => Err(r.into_json::<serde_json::Value>().ok()
+                .and_then(|v| v["detail"].as_str().map(String::from))
+                .unwrap_or_else(|| "Check the model name and URL".into())),
+            Err(_) => Err("Can't reach the backend".into()),
+        };
+        send(&tx, &wake, &inflight, Event::LlmSaved(result));
+    });
 }
 
 /// The city the Weather tile shows; Athens matches the calendar's time zone.
@@ -177,6 +214,7 @@ pub fn start_pollers(tx: Sender<Event>, wake: rune::Waker, inflight: Inflight, o
         loop {
             fetch_stats(&tx, &wake, &inflight);
             fetch_voice_status(&tx, &wake, &inflight);
+            if tick == 0 { fetch_llm_settings(&tx, &wake, &inflight); }
             if tick % 20 == 0 { fetch_today(&tx, &wake, &inflight); }
             if tick % 200 == 0 { fetch_weather(&tx, &wake, &inflight); }
             if tick % 10 == 0 && tick > 0 { fetch_due(&tx, &wake, &inflight); }

@@ -10,6 +10,7 @@ mod conversations;
 mod keymap;
 mod latex;
 mod net;
+mod settings_ui;
 mod shortcuts_ui;
 mod state;
 mod style;
@@ -68,6 +69,8 @@ fn apply(s: &mut State, ev: Event) {
         }
         Event::Today(things) => s.today = things,
         Event::VoiceStatus(up) => s.voice_up = up,
+        Event::LlmSettings(l) => settings_ui::loaded(s, l),
+        Event::LlmSaved(r) => settings_ui::saved(s, r),
         Event::Weather(w) => s.weather = Some(w),
         Event::Due(texts) => {
             for (i, text) in texts.iter().enumerate() {
@@ -141,6 +144,10 @@ fn on_key(s: &mut State, ev: &KeyEvent, tx: &mut Tx) -> bool {
     if s.keymap.matches(Action::Cancel, ev, tx) || ev.key == Key::Escape {
         if s.confirm_close {
             s.confirm_close = false;
+            return true;
+        }
+        if s.settings.open {
+            settings_ui::close(s);
             return true;
         }
         if s.shortcuts_open {
@@ -260,6 +267,9 @@ fn main() {
             ("maths", scene_maths),
             ("shortcuts", |s| s.shortcuts_open = true),
             ("shortcuts-capture", |s| { s.shortcuts_open = true; s.capturing = Some(Action::Mic); }),
+            ("settings", settings_ui::scene_local),
+            ("settings-key", settings_ui::scene_key),
+            ("settings-custom", settings_ui::scene_custom),
             ("mic", |s| chat::toggle_mic(s)),
             ("confirm-close", |s| s.confirm_close = true),
             ("history", scene_history),

@@ -8,8 +8,16 @@ openai
 httpx
 psutil
 langgraph
+langchain
 langchain-core
+# Model providers the Settings screen offers (Kimi, Qwen and OpenRouter use langchain-openai)
 langchain-openai
+langchain-ollama
+langchain-anthropic
+langchain-google-genai
+langchain-groq
+langchain-mistralai
+keyring
 # Browser Use agent SDK
 browser-use
 playwright
@@ -20,9 +28,17 @@ redis
 sqlalchemy
 psycopg[binary]
 alembic
-qdrant-client"[fastembed]"
+qdrant-client[fastembed]
 guardrails-ai
 llama-index
+llama-index-llms-ollama
+llama-index-embeddings-ollama
+llama-index-vector-stores-qdrant
+llama-index-retrievers-bm25
 yfinance
 langfuse>=5.0
 laya
+feedparser
+pipecat-ai[webrtc,silero,deepgram,openai,cartesia,runner]
+pytest
+pytest-cov
